@@ -3,12 +3,26 @@ import { NextResponse, type NextRequest } from "next/server";
 
 type CookieToSet = { name: string; value: string; options?: CookieOptions };
 
+const AUTH_CHECK_TIMEOUT_MS = 4000;
+
+async function getUserWithTimeout(supabase: ReturnType<typeof createServerClient>) {
+  return Promise.race([
+    supabase.auth.getUser(),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), AUTH_CHECK_TIMEOUT_MS)),
+  ]);
+}
+
 /**
  * Aggiorna la sessione Supabase ad ogni richiesta e reindirizza al login
  * se l'utente non è autenticato e sta accedendo a una pagina protetta.
  */
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
+  const isAuthRoute = request.nextUrl.pathname.startsWith("/login");
+
+  if (isAuthRoute) {
+    return supabaseResponse;
+  }
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -29,19 +43,12 @@ export async function updateSession(request: NextRequest) {
     }
   );
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const result = await getUserWithTimeout(supabase);
+  const user = result?.data.user;
 
-  const isAuthRoute = request.nextUrl.pathname.startsWith("/login");
-
-  if (!user && !isAuthRoute) {
+  if (!user) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    return NextResponse.redirect(url);
-  }
-
-  if (user && isAuthRoute) {
-    const url = request.nextUrl.clone();
-    url.pathname = "/";
     return NextResponse.redirect(url);
   }
 
