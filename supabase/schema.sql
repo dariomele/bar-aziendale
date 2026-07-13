@@ -61,7 +61,7 @@ create table if not exists public.pagamenti (
   created_by uuid references auth.users(id) on delete set null
 );
 
-comment on table public.pagamenti is 'Pagamenti registrati che riducono il debito di una persona. Mai eliminati: storico permanente';
+comment on table public.pagamenti is 'Pagamenti registrati che riducono il debito di una persona';
 
 create index if not exists idx_pagamenti_persona_id on public.pagamenti (persona_id);
 create index if not exists idx_pagamenti_data on public.pagamenti (data desc);
@@ -253,7 +253,7 @@ create policy "consumi_update_auth"
   using (true)
   with check (true);
 
--- PAGAMENTI: lettura e inserimento per utenti autenticati (mai update/delete: storico immutabile)
+-- PAGAMENTI: lettura, inserimento ed eliminazione per utenti autenticati
 drop policy if exists "pagamenti_select_auth" on public.pagamenti;
 create policy "pagamenti_select_auth"
   on public.pagamenti for select
@@ -265,6 +265,12 @@ create policy "pagamenti_insert_auth"
   on public.pagamenti for insert
   to authenticated
   with check (true);
+
+drop policy if exists "pagamenti_delete_auth" on public.pagamenti;
+create policy "pagamenti_delete_auth"
+  on public.pagamenti for delete
+  to authenticated
+  using (true);
 
 -- AUDIT_LOG: solo lettura per utenti autenticati, scrittura solo da trigger (security definer non serve, lo fa il trigger come owner)
 drop policy if exists "audit_select_auth" on public.audit_log;

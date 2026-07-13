@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Trash2, Loader2 } from "lucide-react";
 import { eliminaConsumo } from "@/lib/actions/consumi";
@@ -18,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export function EliminaConsumoAlert({ id }: { id: string }) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   function handleConfirm() {
@@ -28,6 +30,7 @@ export function EliminaConsumoAlert({ id }: { id: string }) {
         return;
       }
       toast.success("Consumo eliminato.");
+      router.refresh();
     });
   }
 

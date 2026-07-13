@@ -98,12 +98,15 @@ export async function eliminaPagamento(id: string): Promise<ActionResult<null>> 
 
     if (getError) throw getError;
 
-    const { error } = await supabase
+    const { data: eliminato, error } = await supabase
       .from("pagamenti")
       .delete()
-      .eq("id", id);
+      .eq("id", id)
+      .select("id")
+      .single();
 
     if (error) throw error;
+    if (!eliminato) return fail("Pagamento non trovato o non eliminabile.");
 
     revalidatePath("/");
     revalidatePath("/pagamenti");

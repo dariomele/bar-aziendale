@@ -1,6 +1,7 @@
 "use client";
 
 import { useTransition } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Loader2, Trash2 } from "lucide-react";
 import { eliminaPagamento } from "@/lib/actions/pagamenti";
@@ -18,6 +19,7 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export function EliminaPagamentoAlert({ id }: { id: string }) {
+  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   function handleConfirm() {
@@ -28,6 +30,7 @@ export function EliminaPagamentoAlert({ id }: { id: string }) {
         return;
       }
       toast.success("Pagamento eliminato.");
+      router.refresh();
     });
   }
 
