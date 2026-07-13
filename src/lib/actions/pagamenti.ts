@@ -13,7 +13,7 @@ export interface FiltriPagamenti {
 }
 
 /**
- * Recupera lo storico dei pagamenti (mai eliminati: storico permanente).
+ * Recupera lo storico dei pagamenti registrati.
  */
 export async function getPagamenti(
   filtri: FiltriPagamenti = {}
@@ -44,7 +44,6 @@ export async function getPagamenti(
 
 /**
  * Registra un pagamento che riduce (o azzera) il debito di una persona.
- * Non viene mai eliminato: rappresenta lo storico permanente dei pagamenti.
  */
 export async function creaPagamento(formData: FormData): Promise<ActionResult<Pagamento>> {
   try {
@@ -80,6 +79,42 @@ export async function creaPagamento(formData: FormData): Promise<ActionResult<Pa
   } catch (e) {
     console.error("creaPagamento:", e);
     return fail("Impossibile registrare il pagamento. Riprova.");
+  }
+}
+
+/**
+ * Elimina un pagamento registrato e aggiorna i saldi collegati.
+ */
+export async function eliminaPagamento(id: string): Promise<ActionResult<null>> {
+  try {
+    if (!id) return fail("ID pagamento mancante.");
+
+    const supabase = await createClient();
+    const { data: pagamento, error: getError } = await supabase
+      .from("pagamenti")
+      .select("persona_id")
+      .eq("id", id)
+      .single();
+
+    if (getError) throw getError;
+
+    const { error } = await supabase
+      .from("pagamenti")
+      .delete()
+      .eq("id", id);
+
+    if (error) throw error;
+
+    revalidatePath("/");
+    revalidatePath("/pagamenti");
+    if (pagamento?.persona_id) {
+      revalidatePath(`/persone/${pagamento.persona_id}`);
+    }
+
+    return ok(null);
+  } catch (e) {
+    console.error("eliminaPagamento:", e);
+    return fail("Impossibile eliminare il pagamento. Riprova.");
   }
 }
 

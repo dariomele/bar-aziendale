@@ -1,6 +1,7 @@
 import { getPagamenti } from "@/lib/actions/pagamenti";
 import { getPersoneConSaldo } from "@/lib/actions/persone";
 import { RegistraPagamentoDialog } from "@/components/pagamenti/registra-pagamento-dialog";
+import { EliminaPagamentoAlert } from "@/components/pagamenti/elimina-pagamento-alert";
 import { Card } from "@/components/ui/card";
 import {
   Table,
@@ -28,7 +29,7 @@ export default async function PagamentiPage() {
         <div>
           <h1 className="text-2xl font-semibold">Pagamenti</h1>
           <p className="text-sm text-muted-foreground">
-            Storico permanente dei pagamenti registrati
+            Storico dei pagamenti registrati
           </p>
         </div>
         <RegistraPagamentoDialog persone={personeSaldo ?? []} />
@@ -56,6 +57,7 @@ export default async function PagamentiPage() {
                   <TableHead>Persona</TableHead>
                   <TableHead>Nota</TableHead>
                   <TableHead className="text-right">Importo</TableHead>
+                  <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -66,6 +68,11 @@ export default async function PagamentiPage() {
                     <TableCell className="text-muted-foreground">{p.nota || "—"}</TableCell>
                     <TableCell className="text-right font-medium text-success">
                       {formatCurrency(p.importo)}
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex justify-end">
+                        <EliminaPagamentoAlert id={p.id} />
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -83,9 +90,10 @@ export default async function PagamentiPage() {
                     {formatDate(p.data)} {p.nota ? `· ${p.nota}` : ""}
                   </p>
                 </div>
-                <span className="shrink-0 font-semibold text-success">
-                  {formatCurrency(p.importo)}
-                </span>
+                <div className="flex shrink-0 items-center gap-1">
+                  <span className="font-semibold text-success">{formatCurrency(p.importo)}</span>
+                  <EliminaPagamentoAlert id={p.id} />
+                </div>
               </Card>
             ))}
           </div>
