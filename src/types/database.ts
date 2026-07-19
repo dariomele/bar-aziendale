@@ -15,8 +15,11 @@ export interface Persona {
 export interface Consumo {
   id: string;
   persona_id: string;
+  prodotto_id: string | null;
   data: string; // YYYY-MM-DD
   importo: number;
+  quantita: number;
+  prezzo_unitario: number | null;
   descrizione: string | null;
   eliminato: boolean;
   created_at: string;
@@ -34,9 +37,46 @@ export interface Pagamento {
   created_by: string | null;
 }
 
+export interface Prodotto {
+  id: string;
+  nome: string;
+  prezzo: number;
+  attivo: boolean;
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+}
+
+export type GestoreSpesa = "Dario" | "Loris" | "Nicolò";
+
+export interface Spesa {
+  id: string;
+  pagato_da: GestoreSpesa;
+  data: string;
+  importo: number;
+  descrizione: string | null;
+  saldata: boolean;
+  saldata_at: string | null;
+  created_at: string;
+  updated_at: string;
+  created_by: string | null;
+}
+
+export interface MovimentoCassa {
+  id: string;
+  data: string;
+  tipo: "entrata" | "uscita";
+  importo: number;
+  descrizione: string | null;
+  persona: GestoreSpesa | null;
+  spesa_id: string | null;
+  created_at: string;
+  created_by: string | null;
+}
+
 export interface AuditLog {
   id: string;
-  entita: "persone" | "consumi" | "pagamenti";
+  entita: "persone" | "consumi" | "pagamenti" | "prodotti" | "spese" | "movimenti_cassa";
   entita_id: string;
   azione: "create" | "update" | "delete";
   dati_precedenti: Record<string, unknown> | null;
@@ -66,10 +106,22 @@ export interface StatisticaMensile {
 // Consumo "arricchito" con il nome della persona (per liste/storico)
 export interface ConsumoConPersona extends Consumo {
   persona: { nome: string } | null;
+  prodotto?: { nome: string } | null;
 }
 
 export interface PagamentoConPersona extends Pagamento {
   persona: { nome: string } | null;
+}
+
+export interface SituazioneSpesa {
+  pagato_da: GestoreSpesa;
+  da_prendere: number;
+  totale_anticipato: number;
+  totale_saldato: number;
+}
+
+export interface SaldoCassa {
+  saldo: number;
 }
 
 // ============================================================================

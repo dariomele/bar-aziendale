@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Coffee, LayoutDashboard, Receipt, Wallet, BarChart3, LogOut } from "lucide-react";
+import { Banknote, Coffee, LayoutDashboard, List, Receipt, Wallet, BarChart3, LogOut } from "lucide-react";
 import { getUtenteCorrente, logout } from "@/lib/actions/auth";
 import { Button } from "@/components/ui/button";
 
@@ -7,6 +7,8 @@ const links = [
   { href: "/", label: "Dashboard", icon: LayoutDashboard },
   { href: "/consumi", label: "Consumi", icon: Receipt },
   { href: "/pagamenti", label: "Pagamenti", icon: Wallet },
+  { href: "/listino", label: "Listino", icon: List },
+  { href: "/spese", label: "Spese", icon: Banknote },
   { href: "/statistiche", label: "Statistiche", icon: BarChart3 },
 ];
 
@@ -64,15 +66,15 @@ export async function Nav() {
       </header>
 
       {/* Tab bar mobile in basso */}
-      <nav className="fixed inset-x-0 bottom-0 z-40 flex border-t bg-background/95 backdrop-blur md:hidden">
+      <nav className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t bg-background/95 backdrop-blur md:hidden">
         {links.map((l) => (
           <Link
             key={l.href}
             href={l.href}
-            className="flex flex-1 flex-col items-center gap-1 py-2.5 text-xs font-medium text-muted-foreground transition-colors active:text-primary"
+            className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium text-muted-foreground transition-colors active:text-primary"
           >
-            <l.icon className="h-5 w-5" />
-            {l.label}
+            <l.icon className="h-4 w-4" />
+            <span className="leading-none">{l.label}</span>
           </Link>
         ))}
       </nav>

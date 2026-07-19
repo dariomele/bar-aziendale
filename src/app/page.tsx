@@ -1,4 +1,5 @@
 import { getPersoneConSaldo, getPersone } from "@/lib/actions/persone";
+import { getProdotti } from "@/lib/actions/prodotti";
 import { RiepilogoCards } from "@/components/dashboard/riepilogo-cards";
 import { PersoneList } from "@/components/dashboard/persone-list";
 import { NuovaPersonaDialog } from "@/components/dashboard/nuova-persona-dialog";
@@ -7,9 +8,10 @@ import { NuovoConsumoDialog } from "@/components/consumi/nuovo-consumo-dialog";
 export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
-  const [{ data: personeSaldo, error: errSaldo }, { data: persone }] = await Promise.all([
+  const [{ data: personeSaldo, error: errSaldo }, { data: persone }, { data: prodotti }] = await Promise.all([
     getPersoneConSaldo(),
     getPersone(),
+    getProdotti(true),
   ]);
 
   return (
@@ -20,7 +22,7 @@ export default async function DashboardPage() {
           <p className="text-sm text-muted-foreground">Situazione debiti del bar aziendale</p>
         </div>
         <div className="flex gap-2">
-          <NuovoConsumoDialog persone={persone ?? []} />
+          <NuovoConsumoDialog persone={persone ?? []} prodotti={prodotti ?? []} />
           <NuovaPersonaDialog />
         </div>
       </div>

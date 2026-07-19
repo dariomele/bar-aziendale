@@ -1,5 +1,6 @@
 import { getConsumi } from "@/lib/actions/consumi";
 import { getPersone } from "@/lib/actions/persone";
+import { getProdotti } from "@/lib/actions/prodotti";
 import { FiltriConsumi } from "@/components/consumi/filtri-consumi";
 import { NuovoConsumoDialog } from "@/components/consumi/nuovo-consumo-dialog";
 import { ModificaConsumoDialog } from "@/components/consumi/modifica-consumo-dialog";
@@ -33,8 +34,9 @@ export default async function ConsumiPage({ searchParams }: Props) {
   const sp = await searchParams;
   const pagina = Math.max(1, Number(sp.pagina) || 1);
 
-  const [{ data: persone }, { data: risultato, error }] = await Promise.all([
+  const [{ data: persone }, { data: prodotti }, { data: risultato, error }] = await Promise.all([
     getPersone(),
+    getProdotti(true),
     getConsumi({
       personaId: sp.personaId,
       dataDa: sp.dataDa,
@@ -56,7 +58,7 @@ export default async function ConsumiPage({ searchParams }: Props) {
           <h1 className="text-2xl font-semibold">Consumi</h1>
           <p className="text-sm text-muted-foreground">Storico di tutti i consumi registrati</p>
         </div>
-        <NuovoConsumoDialog persone={persone ?? []} />
+        <NuovoConsumoDialog persone={persone ?? []} prodotti={prodotti ?? []} />
       </div>
 
       <FiltriConsumi persone={persone ?? []} />

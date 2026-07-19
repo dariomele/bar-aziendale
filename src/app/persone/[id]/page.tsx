@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { getPersonaById, getPersone } from "@/lib/actions/persone";
 import { getConsumi } from "@/lib/actions/consumi";
 import { getPagamenti } from "@/lib/actions/pagamenti";
+import { getProdotti } from "@/lib/actions/prodotti";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -23,10 +24,11 @@ interface Props {
 export default async function PersonaDettaglioPage({ params }: Props) {
   const { id } = await params;
 
-  const [{ data: persona, error }, { data: persone }, { data: storicoConsumi }, { data: pagamenti }] =
+  const [{ data: persona, error }, { data: persone }, { data: prodotti }, { data: storicoConsumi }, { data: pagamenti }] =
     await Promise.all([
       getPersonaById(id),
       getPersone(),
+      getProdotti(true),
       getConsumi({ personaId: id, perPagina: 50 }),
       getPagamenti({ personaId: id }),
     ]);
@@ -71,6 +73,7 @@ export default async function PersonaDettaglioPage({ params }: Props) {
       <div className="flex gap-2">
         <NuovoConsumoDialog
           persone={persone ?? []}
+          prodotti={prodotti ?? []}
           personaIdDefault={persona.persona_id}
           trigger={<Button className="flex-1">Nuovo consumo</Button>}
         />

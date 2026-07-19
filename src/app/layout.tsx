@@ -20,7 +20,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="it">
       <body className="min-h-screen bg-secondary/30">
         <Nav />
-        <main className="container max-w-5xl pb-24 pt-4 md:pb-10">{children}</main>
+        <main className="container max-w-5xl pb-36 pt-4 md:pb-10">{children}</main>
         <Toaster />
       </body>
     </html>

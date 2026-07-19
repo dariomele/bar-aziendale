@@ -94,6 +94,9 @@ export async function creaConsumo(formData: FormData): Promise<ActionResult<Cons
   try {
     const parsed = consumoSchema.safeParse({
       persona_id: formData.get("persona_id"),
+      modalita: formData.get("modalita") || "libero",
+      prodotto_id: formData.get("prodotto_id") || undefined,
+      quantita: formData.get("quantita") || undefined,
       data: formData.get("data"),
       importo: formData.get("importo"),
       descrizione: formData.get("descrizione") || undefined,
@@ -104,13 +107,41 @@ export async function creaConsumo(formData: FormData): Promise<ActionResult<Cons
     }
 
     const supabase = await createClient();
+    let importo = parsed.data.importo ?? 0;
+    let prodottoId: string | null = null;
+    let quantita = 1;
+    let prezzoUnitario: number | null = null;
+    let descrizione = parsed.data.descrizione || null;
+
+    if (parsed.data.modalita === "prodotto") {
+      if (!parsed.data.prodotto_id) return fail("Seleziona un prodotto.");
+      quantita = parsed.data.quantita ?? 1;
+
+      const { data: prodotto, error: prodottoError } = await supabase
+        .from("prodotti")
+        .select("id, nome, prezzo, attivo")
+        .eq("id", parsed.data.prodotto_id)
+        .single();
+
+      if (prodottoError) throw prodottoError;
+      if (!prodotto?.attivo) return fail("Il prodotto selezionato non è attivo.");
+
+      prodottoId = prodotto.id;
+      prezzoUnitario = Number(prodotto.prezzo);
+      importo = Number((prezzoUnitario * quantita).toFixed(2));
+      descrizione = parsed.data.descrizione || `${prodotto.nome} x${quantita}`;
+    }
+
     const { data, error } = await supabase
       .from("consumi")
       .insert({
         persona_id: parsed.data.persona_id,
         data: parsed.data.data,
-        importo: parsed.data.importo,
-        descrizione: parsed.data.descrizione || null,
+        importo,
+        prodotto_id: prodottoId,
+        quantita,
+        prezzo_unitario: prezzoUnitario,
+        descrizione,
       })
       .select()
       .single();
@@ -135,6 +166,9 @@ export async function modificaConsumo(formData: FormData): Promise<ActionResult<
     const parsed = consumoUpdateSchema.safeParse({
       id: formData.get("id"),
       persona_id: formData.get("persona_id"),
+      modalita: formData.get("modalita") || "libero",
+      prodotto_id: formData.get("prodotto_id") || undefined,
+      quantita: formData.get("quantita") || undefined,
       data: formData.get("data"),
       importo: formData.get("importo"),
       descrizione: formData.get("descrizione") || undefined,
@@ -145,13 +179,41 @@ export async function modificaConsumo(formData: FormData): Promise<ActionResult<
     }
 
     const supabase = await createClient();
+    let importo = parsed.data.importo ?? 0;
+    let prodottoId: string | null = null;
+    let quantita = 1;
+    let prezzoUnitario: number | null = null;
+    let descrizione = parsed.data.descrizione || null;
+
+    if (parsed.data.modalita === "prodotto") {
+      if (!parsed.data.prodotto_id) return fail("Seleziona un prodotto.");
+      quantita = parsed.data.quantita ?? 1;
+
+      const { data: prodotto, error: prodottoError } = await supabase
+        .from("prodotti")
+        .select("id, nome, prezzo, attivo")
+        .eq("id", parsed.data.prodotto_id)
+        .single();
+
+      if (prodottoError) throw prodottoError;
+      if (!prodotto?.attivo) return fail("Il prodotto selezionato non è attivo.");
+
+      prodottoId = prodotto.id;
+      prezzoUnitario = Number(prodotto.prezzo);
+      importo = Number((prezzoUnitario * quantita).toFixed(2));
+      descrizione = parsed.data.descrizione || `${prodotto.nome} x${quantita}`;
+    }
+
     const { data, error } = await supabase
       .from("consumi")
       .update({
         persona_id: parsed.data.persona_id,
         data: parsed.data.data,
-        importo: parsed.data.importo,
-        descrizione: parsed.data.descrizione || null,
+        importo,
+        prodotto_id: prodottoId,
+        quantita,
+        prezzo_unitario: prezzoUnitario,
+        descrizione,
       })
       .eq("id", parsed.data.id)
       .select()
